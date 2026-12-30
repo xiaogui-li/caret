@@ -19,22 +19,27 @@ A lightweight, Notepad++-style text and code editor for **macOS and Windows**, b
 
 ## 🧩 Requirements
 
-- Node.js 18+ and npm (developed on Node.js 22)
+- Node.js 18+ with npm or pnpm (developed on Node.js 22 and pnpm 11)
 - macOS packaging: Xcode Command Line Tools (`sips`, `iconutil`, `plutil`, `codesign`)
 - Windows installer: [NSIS 3.x](https://nsis.sourceforge.io/Download) (`makensis.exe`), or set `NSIS_MAKENSIS` to its full path
 
 ## 🚀 Getting Started
+
+With npm:
 
 ```bash
 npm install
 npm start
 ```
 
-`npm start` rebuilds `src/renderer/renderer.js` from `src/renderer/app.js` with esbuild and then launches Electron. To compile the renderer bundle only:
+Or with pnpm:
 
 ```bash
-npm run build
+pnpm install
+pnpm start
 ```
+
+`start` rebuilds `src/renderer/renderer.js` from `src/renderer/app.js` with esbuild and then launches Electron. To compile the renderer bundle only: `npm run build` or `pnpm build`. `pnpm-workspace.yaml` allows `electron` and `esbuild` build scripts via `allowBuilds` (pnpm 11+), so no manual approval is needed. Do not mix `npm install` and `pnpm install` in the same environment, as they use separate lockfiles.
 
 ## 📦 Packaging
 
@@ -52,6 +57,8 @@ Outputs:
 | Windows | `dist/caret-win32-x64/` (run `caret.exe`) | `dist/caret-Setup-<version>.exe` (per-machine NSIS installer) |
 
 For non-interactive builds, set `NP_VERSION=x.y.z`; without it, the version is auto-incremented. On Windows, if `makensis` is not on `PATH`, set `NSIS_MAKENSIS` to `makensis.exe`.
+
+With pnpm, use `pnpm run version:ask`, `pnpm run pack`, and `pnpm run dist`; note that `pnpm pack` is a built-in pnpm command (creates an npm tarball) and does not run this project's `pack` script.
 
 ## 🤖 MCP Integration
 
@@ -162,6 +169,7 @@ Regenerate icons: `python scripts/make_icon.py` (updates `assets/icon.png` and `
 - **Garbled Chinese text?** Switch the encoding in the status bar (e.g. `GB18030`, `GBK`, `UTF-16LE`) and reload the file.
 - **Shortcut conflicts or restore defaults?** Edit them in **Help → Shortcut Settings** (conflicts are detected automatically) or reset all; overrides are stored in `shortcuts.json`.
 - **`makensis` not found when packaging?** Install NSIS 3.x and add `makensis.exe` to `PATH`, or point `NSIS_MAKENSIS` to its full path.
+- **Electron / esbuild not ready after `pnpm install`?** The project allows their build scripts via `allowBuilds` in `pnpm-workspace.yaml`; if needed, run `pnpm rebuild electron esbuild`.
 
 ## 📄 License
 

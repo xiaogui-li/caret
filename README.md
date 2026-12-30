@@ -19,22 +19,27 @@
 
 ## 🧩 环境要求
 
-- Node.js 18+ 与 npm（开发验证环境为 Node.js 22）
+- Node.js 18+ 与 npm 或 pnpm（开发验证环境为 Node.js 22、pnpm 11）
 - macOS 打包：Xcode Command Line Tools（`sips`、`iconutil`、`plutil`、`codesign`）
 - Windows 安装包：[NSIS 3.x](https://nsis.sourceforge.io/Download)（`makensis.exe`），或通过 `NSIS_MAKENSIS` 指定其完整路径
 
 ## 🚀 快速开始
+
+使用 npm：
 
 ```bash
 npm install
 npm start
 ```
 
-`npm start` 会先用 esbuild 将 `src/renderer/app.js` 打包为 `src/renderer/renderer.js`，再启动 Electron。仅编译渲染层：
+或使用 pnpm：
 
 ```bash
-npm run build
+pnpm install
+pnpm start
 ```
+
+`start` 会先用 esbuild 将 `src/renderer/app.js` 打包为 `src/renderer/renderer.js`，再启动 Electron。仅编译渲染层：`npm run build` 或 `pnpm build`。`pnpm-workspace.yaml` 已通过 `allowBuilds` 放行 `electron` 与 `esbuild` 的安装脚本（pnpm 11+），无需手动批准构建；同一环境不要混用 `npm install` 与 `pnpm install`（两者锁文件不同）。
 
 ## 📦 打包
 
@@ -52,6 +57,8 @@ npm run build
 | Windows | `dist/caret-win32-x64/`（运行 `caret.exe`） | `dist/caret-Setup-<版本>.exe`（NSIS 管理员权限安装） |
 
 非交互打包可设置 `NP_VERSION=x.y.z`；未设置时自动递增补丁号。Windows 下若 `makensis` 不在 `PATH` 中，请设置 `NSIS_MAKENSIS` 指向 `makensis.exe`。
+
+pnpm 用户请使用 `pnpm run version:ask`、`pnpm run pack`、`pnpm run dist`；注意 `pnpm pack` 是 pnpm 内置命令（生成 npm tarball），不会执行本项目的 `pack` 脚本。
 
 ## 🤖 MCP 集成
 
@@ -162,6 +169,7 @@ caret/
 - **打开中文文件乱码？** 在状态栏切换正确编码（如 `GB18030` / `GBK` / `UTF-16LE`）后重新加载。
 - **快捷键冲突或想恢复默认？** 在 **帮助 → 快捷键设置** 中编辑（自动检测冲突）或一键重置，配置存于 `shortcuts.json`。
 - **打包时找不到 `makensis`？** 安装 NSIS 3.x 并将 `makensis.exe` 加入 `PATH`，或设置 `NSIS_MAKENSIS` 指向其完整路径。
+- **pnpm 安装后 Electron / esbuild 未就绪？** 项目已通过 `pnpm-workspace.yaml` 的 `allowBuilds` 放行两者安装脚本；若仍失败，运行 `pnpm rebuild electron esbuild`。
 
 ## 📄 许可证
 
