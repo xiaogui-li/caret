@@ -6,10 +6,20 @@ const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const IS_WIN = process.platform === 'win32';
 const APP_NAME = 'caret.app';
-const TEMPLATE = path.join(ROOT, 'node_modules', 'electron', 'dist', 'Electron.app');
 const TARGET = path.join(DIST, APP_NAME);
 const TARGET_WIN = path.join(DIST, 'caret-win32-x64');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+
+/**
+ * 解析依赖的真实目录，兼容 npm 扁平布局与 pnpm 符号链接隔离布局。
+ * @author xiaogui
+ * @since 2026-12-30 10:22:16
+ */
+function packageDir(name) {
+  return fs.realpathSync(path.join(ROOT, 'node_modules', name));
+}
+
+const TEMPLATE = path.join(packageDir('electron'), 'dist', 'Electron.app');
 
 function rmrf(p) {
   fs.rmSync(p, { recursive: true, force: true });
@@ -67,7 +77,7 @@ function packMac() {
   copyDir(path.join(ROOT, 'src'), path.join(appDir, 'src'));
   copyDir(path.join(ROOT, 'assets'), path.join(appDir, 'assets'));
   for (const dep of ['iconv-lite', 'safer-buffer']) {
-    const src = path.join(ROOT, 'node_modules', dep);
+    const src = packageDir(dep);
     if (fs.existsSync(src)) copyDir(src, path.join(appDir, 'node_modules', dep));
   }
 
@@ -163,7 +173,7 @@ function packMac() {
 }
 
 function packWindows() {
-  const electronDist = path.join(ROOT, 'node_modules', 'electron', 'dist');
+  const electronDist = path.join(packageDir('electron'), 'dist');
   const electronExe = path.join(electronDist, 'electron.exe');
   if (!fs.existsSync(electronExe)) {
     throw new Error('Missing Electron Windows dist — run `npm install` first.');
@@ -190,7 +200,7 @@ function packWindows() {
   copyDir(path.join(ROOT, 'src'), path.join(appDir, 'src'));
   copyDir(path.join(ROOT, 'assets'), path.join(appDir, 'assets'));
   for (const dep of ['iconv-lite', 'safer-buffer']) {
-    const src = path.join(ROOT, 'node_modules', dep);
+    const src = packageDir(dep);
     if (fs.existsSync(src)) copyDir(src, path.join(appDir, 'node_modules', dep));
   }
 
