@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: file: https:;" />
+  <title>caret</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app" data-theme="dark">
+  <header class="titlebar" id="titlebar">
+    <div class="titlebar-brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2.5" y="3" width="19" height="18" rx="3" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M7 8.5h10M7 12h10M7 15.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M15.5 14.5l2.2 2.2-2.2 2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">caret</span>
+    </div>
+    <div class="titlebar-title" id="windowTitle">未命名</div>
+    <div class="titlebar-spacer"></div>
+    <div class="titlebar-controls">
+      <button class="win-btn" data-window-action="minimize" title="最小化" aria-label="最小化"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button class="win-btn" data-window-action="maximize" title="最大化" aria-label="最大化"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7"/></svg></button>
+      <button class="win-btn close" data-window-action="close" title="关闭" aria-label="关闭"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="tool-group">
+      <button class="tool-btn" data-action="file:new" data-tip="新建文件" data-shortcut="⌘N">
+        <svg viewBox="0 0 20 20"><path d="M5 3h6l4 4v10H5z"/><path d="M11 3v4h4"/></svg>
+      </button>
+      <button class="tool-btn" data-action="file:open" data-tip="打开文件" data-shortcut="⌘O">
+        <svg viewBox="0 0 20 20"><path d="M2.5 5.5h5l1.5 1.7h8.5v8.8H2.5z"/><path d="M2.5 5.5V4.2h5l1.5 1.7"/></svg>
+      </button>
+      <button class="tool-btn" data-action="file:save" data-tip="保存当前文件" data-shortcut="⌘S">
+        <svg viewBox="0 0 20 20"><path d="M3.5 3h10l3 3v11h-13z"/><path d="M6.5 3v5h7V3M6.5 17v-5h7v5"/></svg>
+      </button>
+      <button class="tool-btn" data-action="file:saveAs" data-tip="另存为" data-shortcut="⇧⌘S">
+        <svg viewBox="0 0 20 20"><path d="M3.5 3h10l3 3v11h-13z"/><path d="M6.5 3v5h7V3"/><path d="M10 11v5M7.5 13.5h5"/></svg>
+      </button>
+    </div>
+    <div class="tool-sep"></div>
+    <div class="tool-group">
+      <button class="tool-btn" data-action="edit:undo" data-tip="撤销" data-shortcut="⌘Z">
+        <svg viewBox="0 0 20 20"><path d="M7 6L3.5 9.5 7 13"/><path d="M4 9.5h8a4.5 4.5 0 010 9H9"/></svg>
+      </button>
+      <button class="tool-btn" data-action="edit:redo" data-tip="重做" data-shortcut="⇧⌘Z">
+        <svg viewBox="0 0 20 20"><path d="M13 6l3.5 3.5L13 13"/><path d="M16 9.5H8a4.5 4.5 0 000 9h3"/></svg>
+      </button>
+    </div>
+    <div class="tool-sep"></div>
+    <div class="tool-group">
+      <button class="tool-btn" data-action="search:find" data-tip="查找" data-shortcut="⌘F">
+        <svg viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.3"/><path d="M12.8 12.8L17 17"/></svg>
+      </button>
+      <button class="tool-btn" data-action="search:replace" data-tip="查找与替换" data-shortcut="⌥⌘F">
+        <svg viewBox="0 0 20 20"><path d="M3 6.5h9l-2.5-2.5"/><path d="M12 6.5L9.5 9"/><path d="M17 13.5H8l2.5-2.5"/><path d="M8 13.5l2.5 2.5"/></svg>
+      </button>
+      <button class="tool-btn" data-action="search:gotoLine" data-tip="跳转到指定行" data-shortcut="⌘L">
+        <svg viewBox="0 0 20 20"><path d="M4 5h12M4 10h8M4 15h12"/><path d="M15 8v5m0 0l-2-2m2 2l2-2"/></svg>
+      </button>
+    </div>
+    <div class="tool-sep"></div>
+    <div class="tool-group">
+      <button class="tool-btn active" data-action="view:toggleSidebar" data-tip="文件夹侧边栏" data-shortcut="⇧⌘E">
+        <svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><path d="M7.5 3.5v13"/></svg>
+      </button>
+      <button class="tool-btn" data-action="view:openLanguage" data-tip="选择语法高亮" data-shortcut="语言">
+        <svg viewBox="0 0 20 20"><path d="M6.5 5L2.5 15M13.5 5l4 10M4.8 11.5h4M11.2 11.5h4"/><path d="M7 15h6"/></svg>
+      </button>
+      <button class="tool-btn" data-action="view:toggleWrap" data-tip="自动换行" data-shortcut="⌥Z">
+        <svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h11a2.5 2.5 0 010 5H9"/><path d="M11 12.5L8.5 15 11 17.5"/></svg>
+      </button>
+      <button class="tool-btn" id="previewToggleBtn" data-action="view:togglePreview" data-tip="Markdown 预览（分栏 / 仅预览）" data-shortcut="⇧⌘V">
+        <svg viewBox="0 0 20 20"><path d="M2 10s3-5.2 8-5.2S18 10 18 10s-3 5.2-8 5.2S2 10 2 10z"/><circle cx="10" cy="10" r="2.3"/></svg>
+      </button>
+      <button class="tool-btn" data-action="view:toggleTheme" data-tip="切换深色 / 浅色主题" data-shortcut="⇧⌘T">
+        <svg viewBox="0 0 20 20"><path d="M15.5 12.5A6.5 6.5 0 017.5 4.5a6.5 6.5 0 108 8z"/></svg>
+      </button>
+    </div>
+    <div class="toolbar-spacer"></div>
+    <div class="toolbar-hint" id="toolbarHint">拖拽文件到此处打开</div>
+  </div>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title" id="sidebarTitle" title="未打开文件夹">文件夹</div>
+        <div class="sidebar-actions">
+          <button class="mini-btn" data-action="file:openFolder" data-tip="打开 / 添加文件夹（可多选）" data-shortcut="⇧⌘O">
+            <svg viewBox="0 0 20 20"><path d="M2.5 5.5h5l1.5 1.7h8.5v8.8H2.5z"/></svg>
+          </button>
+          <button class="mini-btn" data-action="file:newFolder" data-tip="新建文件夹" data-shortcut="⇧⌘N">
+            <svg viewBox="0 0 20 20"><path d="M2.5 5.5h5l1.5 1.7h8.5v8.8H2.5z"/><path d="M10 9.5v5M7.5 12h5"/></svg>
+          </button>
+          <button class="mini-btn" data-action="file:copySelected" data-tip="复制选中文件" data-shortcut="⇧⌘C">
+            <svg viewBox="0 0 20 20"><rect x="7" y="7" width="9.5" height="9.5" rx="1.2"/><path d="M13 7V4.2H4.2V13H7"/></svg>
+          </button>
+          <button class="mini-btn" data-action="view:expandAllTree" data-tip="展开全部目录">
+            <svg viewBox="0 0 20 20"><path d="M4 6h12M4 10h12M4 14h12"/><path d="M10 3v4M8 5l2 2 2-2"/></svg>
+          </button>
+          <button class="mini-btn" data-action="view:collapseAllTree" data-tip="折叠全部目录">
+            <svg viewBox="0 0 20 20"><path d="M4 6h12M4 10h12M4 14h12"/><path d="M10 10V6M8 8l2-2 2 2"/></svg>
+          </button>
+          <button class="mini-btn" data-action="view:refreshTree" data-tip="刷新目录">
+            <svg viewBox="0 0 20 20"><path d="M16.5 10a6.5 6.5 0 11-1.9-4.6"/><path d="M16.5 3.5v4h-4"/></svg>
+          </button>
+          <button class="mini-btn" data-action="file:closeFolder" data-tip="关闭所有文件夹">
+            <svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="sidebar-filter">
+        <svg viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5"/><path d="M12.5 12.5L16.5 16.5"/></svg>
+        <input id="treeFilter" type="text" placeholder="筛选文件名…" spellcheck="false" />
+      </div>
+      <div class="tree" id="fileTree">
+        <div class="tree-empty">
+          <div class="tree-empty-icon">📁</div>
+          <div class="tree-empty-title">尚未打开文件夹</div>
+          <button class="btn-primary" data-action="file:openFolder">打开文件夹</button>
+          <div class="tree-empty-sub">或 ⇧⌘O</div>
+        </div>
+      </div>
+      <div class="sidebar-footer" id="sidebarFooter">0 个文件</div>
+    </aside>
+
+    <div class="resizer" id="resizer" title="拖动调整侧边栏宽度"></div>
+
+    <main class="editor-pane">
+      <div class="tabbar-wrap">
+        <div class="tabbar" id="tabbar"></div>
+        <button class="tabbar-menu" id="tabbarMenu" data-tip="标签页操作（关闭左侧 / 右侧 / 其他 / 全部）" data-shortcut="右键标签">
+          <svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5"/></svg>
+        </button>
+      </div>
+
+      <div class="search-panel" id="searchPanel" hidden>
+        <div class="search-row">
+          <span class="search-label">查找</span>
+          <div class="input-wrap">
+            <input id="findInput" type="text" placeholder="输入查找内容…" spellcheck="false" />
+            <span class="match-count" id="matchCount"></span>
+          </div>
+          <button class="toggle-chip" id="optCase" data-tip="区分大小写" data-shortcut="Aa">Aa</button>
+          <button class="toggle-chip" id="optWord" data-tip="全词匹配" data-shortcut="ab">ab</button>
+          <button class="toggle-chip" id="optRegex" data-tip="使用正则表达式" data-shortcut=".*">.*</button>
+          <button class="search-btn" id="findPrevBtn" data-hint-action="search:findPrev" data-tip="上一个匹配" data-shortcut="⇧⌘G">↑</button>
+          <button class="search-btn" id="findNextBtn" data-hint-action="search:findNext" data-tip="下一个匹配" data-shortcut="⌘G">↓</button>
+          <button class="search-close" id="searchClose" data-tip="关闭查找栏" data-shortcut="Esc">✕</button>
+        </div>
+        <div class="search-row" id="replaceRow">
+          <span class="search-label">替换</span>
+          <div class="input-wrap">
+            <input id="replaceInput" type="text" placeholder="输入替换内容…" spellcheck="false" />
+          </div>
+          <button class="search-action" id="replaceBtn">替换</button>
+          <button class="search-action" id="replaceAllBtn">全部替换</button>
+        </div>
+      </div>
+
+      <div class="editor-split" id="editorSplit">
+        <div class="editor-host" id="editorHost">
+          <div class="editor-welcome" id="editorWelcome">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="6" width="48" height="52" rx="6" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M18 20h28M18 30h28M18 40h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M41 37l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h1>caret</h1>
+            <p>轻量、快速的文本与代码编辑器</p>
+            <div class="welcome-actions">
+              <button class="btn-primary" data-action="file:new">新建文件</button>
+              <button class="btn-secondary" data-action="file:open">打开文件</button>
+              <button class="btn-secondary" data-action="file:openFolder">打开文件夹</button>
+            </div>
+            <div class="welcome-shortcuts">
+              <span data-hint-action="file:new"><kbd>⌘N</kbd> 新建</span>
+              <span data-hint-action="file:open"><kbd>⌘O</kbd> 打开</span>
+              <span data-hint-action="file:save"><kbd>⌘S</kbd> 保存</span>
+              <span data-hint-action="search:find"><kbd>⌘F</kbd> 查找替换</span>
+              <span data-hint-action="view:toggleSidebar"><kbd>⇧⌘E</kbd> 侧边栏</span>
+              <span data-hint-action="view:togglePreview"><kbd>⇧⌘V</kbd> Markdown 预览</span>
+            </div>
+          </div>
+        </div>
+        <div class="preview-resizer" id="previewResizer" hidden title="拖动调整预览宽度"></div>
+        <section class="preview-pane" id="previewPane" hidden aria-label="Markdown 预览">
+          <div class="preview-head">
+            <div class="preview-head-left">
+              <span class="preview-title">预览</span>
+              <span class="preview-stats" id="previewStats"></span>
+            </div>
+            <div class="preview-head-actions">
+              <button class="preview-btn" id="previewSplitBtn" data-action="view:previewMode" data-mode="split" data-tip="左侧编辑，右侧实时预览" data-shortcut="分栏">分栏</button>
+              <button class="preview-btn" id="previewOnlyBtn" data-action="view:previewMode" data-mode="only" data-tip="隐藏编辑器，全宽预览" data-shortcut="仅预览">仅预览</button>
+              <button class="preview-btn" id="previewRefreshBtn" data-action="view:refreshPreview" data-tip="重新渲染预览" data-shortcut="刷新">↻</button>
+              <button class="preview-btn" id="previewCloseBtn" data-action="view:closePreview" data-hint-action="view:togglePreview" data-tip="关闭 Markdown 预览" data-shortcut="⇧⌘V">✕</button>
+            </div>
+          </div>
+          <div class="preview-body" id="previewBody">
+            <article class="markdown-body" id="previewContent"></article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <div class="status-left">
+      <span class="status-item" id="statusPos">行 1, 列 1</span>
+      <span class="status-item" id="statusSel"></span>
+      <button class="status-btn" id="statusEol" data-tip="切换行尾格式" data-shortcut="LF / CRLF / CR">LF</button>
+      <button class="status-btn" id="statusEncoding" data-tip="切换保存编码" data-shortcut="UTF-8 / GBK / UTF-16">UTF-8</button>
+      <button class="status-btn" id="statusLang" data-tip="选择语法高亮" data-shortcut="点击切换语言">纯文本</button>
+    </div>
+    <div class="status-right">
+      <span class="status-item" id="statusSize"></span>
+      <span class="status-item" id="statusWrap">换行: 关</span>
+      <span class="status-item" id="statusTheme">深色</span>
+    </div>
+  </footer>
+
+  <div class="dropdown" id="dropdown" hidden></div>
+
+  <div class="modal-backdrop" id="gotoModal" hidden>
+    <div class="modal">
+      <div class="modal-title">跳转到行</div>
+      <input id="gotoInput" type="number" min="1" placeholder="行号" />
+      <div class="modal-actions">
+        <button class="btn-secondary" id="gotoCancel">取消</button>
+        <button class="btn-primary" id="gotoConfirm">跳转</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="mkdirModal" hidden>
+    <div class="modal">
+      <div class="modal-title">新建文件夹</div>
+      <div class="mkdir-parent" id="mkdirParent"></div>
+      <input id="mkdirInput" type="text" placeholder="文件夹名称，如 src/components/ui" spellcheck="false" />
+      <div class="mkdir-hint">支持一次输入多级路径，自动创建所需父目录</div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="mkdirCancel">取消</button>
+        <button class="btn-primary" id="mkdirConfirm">创建文件夹</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="mcpModal" hidden>
+    <div class="modal mcp-modal">
+      <div class="modal-title">MCP 集成 — 让 Agent 调用 caret</div>
+      <div class="mcp-status-row">
+        <div class="mcp-status" id="mcpStatus">正在读取…</div>
+        <span class="mcp-version" id="mcpToolCount"></span>
+      </div>
+      <div class="mcp-hint">把下面的配置加入支持 MCP 的客户端（Claude Desktop、Cursor、WorkBuddy 等）的 MCP 配置中。Agent 即可在当前窗口中打开、读取、编辑、保存文件；编辑器未打开时，Agent 首次调用会自动启动 caret。</div>
+      <div class="mcp-config-wrap">
+        <pre id="mcpConfig" class="mcp-config"></pre>
+        <button class="btn-secondary mcp-copy-btn" id="mcpCopy" data-tip="复制 MCP 配置 JSON">复制配置</button>
+      </div>
+      <div class="mcp-tools-title">Agent 可调用的工具（悬停查看说明）</div>
+      <div class="mcp-tool-list" id="mcpToolList"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="mcpClose">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="shortcutsModal" hidden>
+    <div class="modal shortcut-settings-modal">
+      <div class="modal-title">快捷键设置</div>
+      <div class="shortcut-settings-hint">点击右侧快捷键开始录制新组合键，按 Esc 取消录制；点 × 清除快捷键。修改即时生效并自动保存。</div>
+      <div class="shortcut-search-wrap">
+        <svg viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5"/><path d="M12.5 12.5L16.5 16.5"/></svg>
+        <input id="shortcutSearch" type="text" placeholder="搜索命令…" spellcheck="false" />
+      </div>
+      <div class="shortcut-list" id="shortcutList"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="shortcutResetBtn">恢复默认</button>
+        <button class="btn-primary" id="shortcutsClose">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ui-tooltip" id="uiTooltip" hidden></div>
+  <div class="hover-info" id="hoverInfo" hidden></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script src="renderer.js"></script>
+</body>
+</html>
